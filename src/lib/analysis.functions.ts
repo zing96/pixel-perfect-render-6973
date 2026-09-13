@@ -1,5 +1,4 @@
 import { createServerFn } from "@tanstack/react-start";
-import type { Database } from "@/integrations/supabase/types";
 
 async function serverClient() {
   // Admin client: all table access is server-side only; the tables are locked
