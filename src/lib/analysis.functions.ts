@@ -1,14 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
-import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 
-function serverClient() {
-  return createClient<Database>(
-    process.env["SUPABASE_URL"]!,
-    process.env["SUPABASE_PUBLISHABLE_KEYS"]?.split(",")[0] ??
-      process.env["SUPABASE_PUBLISHABLE_KEY"]!,
-    { auth: { storage: undefined, persistSession: false, autoRefreshToken: false } },
-  );
+async function serverClient() {
+  // Admin client: all table access is server-side only; the tables are locked
+  // down at the database level so no anon/public access is possible.
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  return supabaseAdmin;
 }
 
 export type EventRow = {
@@ -56,7 +53,7 @@ const EVENT_FIELDS =
 
 export const getAnalysis = createServerFn({ method: "GET" }).handler(
   async (): Promise<AnalysisPayload> => {
-    const supabase = serverClient();
+    const supabase = await serverClient();
     const { data: patient } = await supabase
       .from("patients")
       .select("id,name,slug,breed")
@@ -135,7 +132,7 @@ export const getReport = createServerFn({ method: "GET" }).handler(
   async (): Promise<ReportPayload> => {
     const base = await getAnalysis();
     if (!base.patient) return { ...base, medications: [], medicationChanges: [], visits: [] };
-    const supabase = serverClient();
+    const supabase = await serverClient();
     const [{ data: medications }, { data: medicationChanges }, { data: visits }] =
       await Promise.all([
         supabase
@@ -163,7 +160,7 @@ export const getReport = createServerFn({ method: "GET" }).handler(
 );
 
 export const generateInsights = createServerFn({ method: "POST" }).handler(async () => {
-  const supabase = serverClient();
+  const supabase = await serverClient();
   const { data: patient } = await supabase
     .from("patients")
     .select("id,name,species,breed,baseline_description")
