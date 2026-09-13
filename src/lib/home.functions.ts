@@ -1,16 +1,13 @@
 import { createServerFn } from "@tanstack/react-start";
-import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import type { Database } from "@/integrations/supabase/types";
 import type { EventRow } from "@/lib/analysis.functions";
 
-function serverClient() {
-  return createClient<Database>(
-    process.env["SUPABASE_URL"]!,
-    process.env["SUPABASE_PUBLISHABLE_KEYS"]?.split(",")[0] ??
-      process.env["SUPABASE_PUBLISHABLE_KEY"]!,
-    { auth: { storage: undefined, persistSession: false, autoRefreshToken: false } },
-  );
+async function serverClient() {
+  // Admin client: all table access is server-side only; the tables are locked
+  // down at the database level so no anon/public access is possible.
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  return supabaseAdmin;
 }
 
 const EVENT_FIELDS =
@@ -26,7 +23,7 @@ export type HomePayload = {
 
 export const getHome = createServerFn({ method: "GET" }).handler(
   async (): Promise<HomePayload> => {
-    const supabase = serverClient();
+    const supabase = await serverClient();
     const { data: patient } = await supabase
       .from("patients")
       .select("id,name,breed,species")
@@ -74,7 +71,7 @@ export const getHome = createServerFn({ method: "GET" }).handler(
 
 /** One tap: immediately opens a timed event record. */
 export const startEvent = createServerFn({ method: "POST" }).handler(async () => {
-  const supabase = serverClient();
+  const supabase = await serverClient();
   const { data: patient } = await supabase.from("patients").select("id").limit(1).maybeSingle();
   if (!patient) throw new Error("No pet on file yet.");
 
@@ -108,7 +105,7 @@ export const startEvent = createServerFn({ method: "POST" }).handler(async () =>
 export const stopEvent = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data }) => {
-    const supabase = serverClient();
+    const supabase = await serverClient();
     const { data: row } = await supabase
       .from("events")
       .select("started_at")
@@ -145,7 +142,7 @@ export const updateEventDetail = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data }) => {
-    const supabase = serverClient();
+    const supabase = await serverClient();
     const patch: Database["public"]["Tables"]["events"]["Update"] = { status: "complete" };
     if (data.severity !== undefined) patch["severity"] = data.severity;
     if (data.notes !== undefined) patch["notes"] = data.notes;
