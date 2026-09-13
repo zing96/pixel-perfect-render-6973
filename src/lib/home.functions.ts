@@ -146,7 +146,7 @@ export const updateEventDetail = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }) => {
     const supabase = serverClient();
-    const patch: Record<string, unknown> = { status: "complete" };
+    const patch: Database["public"]["Tables"]["events"]["Update"] = { status: "complete" };
     if (data.severity !== undefined) patch["severity"] = data.severity;
     if (data.notes !== undefined) patch["notes"] = data.notes;
     if (data.event_type) {
