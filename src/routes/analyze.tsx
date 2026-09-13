@@ -134,7 +134,7 @@ function AnalyzePage() {
                       </Badge>
                       <span
                         className={`rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ${
-                          CONFIDENCE_STYLES[insight.confidence] ?? CONFIDENCE_STYLES.moderate
+                          CONFIDENCE_STYLES[insight.confidence] ?? CONFIDENCE_STYLES["moderate"]
                         }`}
                       >
                         {insight.confidence} confidence
