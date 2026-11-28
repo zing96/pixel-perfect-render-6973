@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Printer } from "lucide-react";
+import { useEffect, useState } from "react";
 
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
@@ -12,6 +13,10 @@ import { getReport } from "@/lib/analysis.functions";
 import { eventMonthKey, formatEventDate, formatEventMonth } from "@/lib/event-dates";
 
 export const Route = createFileRoute("/reports")({
+  validateSearch: (search: Record<string, unknown>): { print?: boolean } => {
+    const print = search["print"] === 1 || search["print"] === "1" || search["print"] === true;
+    return print ? { print: true } : {};
+  },
   head: () => ({
     meta: [
       { title: "Veterinary Summary Report — Seizure Intelligence" },
@@ -32,7 +37,25 @@ export const Route = createFileRoute("/reports")({
 
 function ReportPage() {
   const fetchReport = useServerFn(getReport);
+  const { print: printRequested } = Route.useSearch();
+  const [printError, setPrintError] = useState<string | null>(null);
   const { data, isLoading } = useQuery({ queryKey: ["report"], queryFn: () => fetchReport() });
+
+  useEffect(() => {
+    if (!printRequested || isLoading || !data) return;
+    const timer = window.setTimeout(() => window.print(), 300);
+    return () => window.clearTimeout(timer);
+  }, [printRequested, isLoading, data]);
+
+  function openPrintView() {
+    setPrintError(null);
+    const printWindow = window.open("/reports?print=1", "_blank");
+    if (!printWindow) {
+      setPrintError("Your browser blocked the print tab. Allow pop-ups for this site, then try again.");
+      return;
+    }
+    printWindow.opener = null;
+  }
 
   const events = data?.events ?? [];
   const seizures = events.filter((e) => e.event_type !== "behavioral");
@@ -53,11 +76,16 @@ function ReportPage() {
       title="Veterinary summary"
       subtitle={data?.patient ? `${data.patient.name}${data.patient.breed ? ` · ${data.patient.breed}` : ""}` : undefined}
       actions={
-        <Button variant="outline" onClick={() => window.print()}>
+        <Button variant="outline" onClick={openPrintView}>
           <Printer className="mr-2 h-4 w-4" /> Print
         </Button>
       }
     >
+      {printError ? (
+        <p role="alert" className="mb-4 rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+          {printError}
+        </p>
+      ) : null}
       {isLoading ? (
         <div className="space-y-4">
           <Skeleton className="h-28 w-full" />
