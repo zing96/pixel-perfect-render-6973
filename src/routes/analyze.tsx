@@ -9,7 +9,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getAnalysis, generateInsights, type EventRow } from "@/lib/analysis.functions";
+import { getAnalysis, generateInsights } from "@/lib/analysis.functions";
+import { formatEventDate } from "@/lib/event-dates";
 
 export const Route = createFileRoute("/analyze")({
   head: () => ({
@@ -35,13 +36,6 @@ const CONFIDENCE_STYLES: Record<string, string> = {
   moderate: "bg-secondary text-secondary-foreground",
   low: "bg-muted text-muted-foreground",
 };
-
-export function formatEventDate(e: Pick<EventRow, "started_at" | "time_known">) {
-  const d = new Date(e.started_at);
-  const date = d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
-  if (!e.time_known) return `${date} · time not recorded`;
-  return `${date} · ${d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}`;
-}
 
 function AnalyzePage() {
   const queryClient = useQueryClient();

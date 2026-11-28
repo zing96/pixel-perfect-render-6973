@@ -11,7 +11,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { getHome, startEvent, stopEvent, updateEventDetail } from "@/lib/home.functions";
-import { formatEventDate } from "./analyze";
+import { formatClockTime, formatEventDate } from "@/lib/event-dates";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -153,8 +153,8 @@ function HomePage() {
                 {elapsed(active.started_at, now)}
               </p>
               <p className="text-xs text-muted-foreground">
-                Started {new Date(active.started_at).toLocaleTimeString()}. Stay with your pet — you
-                can add details after.
+                Started {formatClockTime(active.started_at)} Central. Stay with your pet — you can
+                add details after.
               </p>
               <Button
                 size="lg"

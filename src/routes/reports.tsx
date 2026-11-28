@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getReport } from "@/lib/analysis.functions";
-import { formatEventDate } from "./analyze";
+import { eventMonthKey, formatEventDate, formatEventMonth } from "@/lib/event-dates";
 
 export const Route = createFileRoute("/reports")({
   head: () => ({
@@ -30,11 +30,6 @@ export const Route = createFileRoute("/reports")({
   component: ReportPage,
 });
 
-function monthKey(iso: string) {
-  const d = new Date(iso);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-}
-
 function ReportPage() {
   const fetchReport = useServerFn(getReport);
   const { data, isLoading } = useQuery({ queryKey: ["report"], queryFn: () => fetchReport() });
@@ -42,7 +37,10 @@ function ReportPage() {
   const events = data?.events ?? [];
   const seizures = events.filter((e) => e.event_type !== "behavioral");
   const byMonth = new Map<string, number>();
-  seizures.forEach((e) => byMonth.set(monthKey(e.started_at), (byMonth.get(monthKey(e.started_at)) ?? 0) + 1));
+  seizures.forEach((event) => {
+    const month = eventMonthKey(event);
+    byMonth.set(month, (byMonth.get(month) ?? 0) + 1);
+  });
   const months = [...byMonth.entries()].sort((a, b) => (a[0] < b[0] ? 1 : -1)).slice(0, 12);
   const peak = Math.max(1, ...months.map(([, n]) => n));
   const severe = seizures.filter((e) => e.severity === "severe").length;
@@ -79,7 +77,7 @@ function ReportPage() {
                 label="Record covers"
                 value={
                   first && last
-                    ? `${new Date(first.started_at).toLocaleDateString(undefined, { month: "short", year: "numeric" })} – ${new Date(last.started_at).toLocaleDateString(undefined, { month: "short", year: "numeric" })}`
+                    ? `${formatEventMonth(first)} – ${formatEventMonth(last)}`
                     : "—"
                 }
               />

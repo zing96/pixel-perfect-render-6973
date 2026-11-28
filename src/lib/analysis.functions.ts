@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { EVENT_TIME_ZONE, formatEventDate } from "@/lib/event-dates";
 
 async function serverClient() {
   // Admin client: all table access is server-side only; the tables are locked
@@ -180,8 +181,9 @@ export const generateInsights = createServerFn({ method: "POST" }).handler(async
 
   const rows = (events ?? []).map((e: any) => ({
     id: e.id,
-    date: e.started_at,
+    date: e.time_known ? formatEventDate(e) : e.started_at.slice(0, 10),
     time_known: e.time_known,
+    timezone: e.time_known ? EVENT_TIME_ZONE : "date only", 
     type: e.event_type_label ?? e.event_type,
     severity: e.severity,
     cluster: e.cluster_position,
