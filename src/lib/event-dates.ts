@@ -46,3 +46,24 @@ export function formatEventMonth(event: EventDateLike) {
     timeZone: displayTimeZone(event),
   });
 }
+
+// Every calendar month between the first and last recorded event, newest first,
+// including months with no events so gaps in the history are visible.
+export function fullMonthRange(byMonth: Map<string, number>): [string, number][] {
+  const keys = [...byMonth.keys()].sort();
+  const firstKey = keys[0];
+  const lastKey = keys[keys.length - 1];
+  if (!firstKey || !lastKey) return [];
+
+  const [firstYear, firstMonth] = firstKey.split("-").map(Number);
+  const [lastYear, lastMonth] = lastKey.split("-").map(Number);
+  const start = (firstYear ?? 0) * 12 + (firstMonth ?? 1) - 1;
+  const end = (lastYear ?? 0) * 12 + (lastMonth ?? 1) - 1;
+
+  const range: [string, number][] = [];
+  for (let absolute = start; absolute <= end; absolute++) {
+    const key = `${Math.floor(absolute / 12)}-${String((absolute % 12) + 1).padStart(2, "0")}`;
+    range.push([key, byMonth.get(key) ?? 0]);
+  }
+  return range.reverse();
+}

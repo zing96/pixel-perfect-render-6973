@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getReport } from "@/lib/analysis.functions";
-import { eventMonthKey, formatEventDate, formatEventMonth } from "@/lib/event-dates";
+import { eventMonthKey, formatEventDate, formatEventMonth, fullMonthRange } from "@/lib/event-dates";
 
 export const Route = createFileRoute("/reports")({
   validateSearch: (search: Record<string, unknown>): { print?: boolean } => {
@@ -64,7 +64,7 @@ function ReportPage() {
     const month = eventMonthKey(event);
     byMonth.set(month, (byMonth.get(month) ?? 0) + 1);
   });
-  const months = [...byMonth.entries()].sort((a, b) => (a[0] < b[0] ? 1 : -1));
+  const months = fullMonthRange(byMonth);
   const peak = Math.max(1, ...months.map(([, n]) => n));
   const severe = seizures.filter((e) => e.severity === "severe").length;
   const clustered = seizures.filter((e) => e.cluster_position).length;
