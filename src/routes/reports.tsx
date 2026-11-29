@@ -64,7 +64,7 @@ function ReportPage() {
     const month = eventMonthKey(event);
     byMonth.set(month, (byMonth.get(month) ?? 0) + 1);
   });
-  const months = [...byMonth.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1));
+  const months = [...byMonth.entries()].sort((a, b) => (a[0] < b[0] ? 1 : -1));
   const peak = Math.max(1, ...months.map(([, n]) => n));
   const severe = seizures.filter((e) => e.severity === "severe").length;
   const clustered = seizures.filter((e) => e.cluster_position).length;
