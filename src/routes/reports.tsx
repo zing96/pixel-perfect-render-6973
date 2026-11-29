@@ -64,7 +64,7 @@ function ReportPage() {
     const month = eventMonthKey(event);
     byMonth.set(month, (byMonth.get(month) ?? 0) + 1);
   });
-  const months = [...byMonth.entries()].sort((a, b) => (a[0] < b[0] ? 1 : -1)).slice(0, 12);
+  const months = [...byMonth.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1));
   const peak = Math.max(1, ...months.map(([, n]) => n));
   const severe = seizures.filter((e) => e.severity === "severe").length;
   const clustered = seizures.filter((e) => e.cluster_position).length;
@@ -125,7 +125,7 @@ function ReportPage() {
                     <span className="w-20 shrink-0 tabular-nums text-muted-foreground">{m}</span>
                     <div className="h-3 flex-1 rounded-full bg-muted">
                       <div
-                        className="h-3 rounded-full bg-primary"
+                        className={`h-3 rounded-full ${n >= 3 ? "bg-red-600 print:bg-red-600" : "bg-primary"}`}
                         style={{ width: `${(n / peak) * 100}%` }}
                       />
                     </div>
