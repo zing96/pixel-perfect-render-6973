@@ -13,9 +13,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { getHome, startEvent, stopEvent, updateEventDetail } from "@/lib/home.functions";
 import { formatClockTime, formatEventDate } from "@/lib/event-dates";
 
-export const Route = createFileRoute("/")({
+export const Route = createFileRoute("/_authenticated/")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "Home — Seizure Intelligence for Pets" },
       {
         name: "description",

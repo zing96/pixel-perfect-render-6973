@@ -21,6 +21,7 @@ export type Database = {
           insight_id: string
           label: string | null
         }
+        ComputedFields: never
         Insert: {
           event_id?: string | null
           id?: string
@@ -62,6 +63,7 @@ export type Database = {
           patient_id: string
           timeframe: string | null
         }
+        ComputedFields: never
         Insert: {
           category: string
           confidence?: string
@@ -107,6 +109,7 @@ export type Database = {
           transcript: string | null
           window_hint: string | null
         }
+        ComputedFields: never
         Insert: {
           basis?: string | null
           created_at?: string
@@ -158,6 +161,7 @@ export type Database = {
           patient_id: string
           started_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           ended_at?: string | null
@@ -197,6 +201,7 @@ export type Database = {
           origin: string
           phase: string
         }
+        ComputedFields: never
         Insert: {
           detail?: string | null
           event_id: string
@@ -235,6 +240,7 @@ export type Database = {
           occurred_at: string
           offset_seconds: number | null
         }
+        ComputedFields: never
         Insert: {
           event_id: string
           id?: string
@@ -283,6 +289,7 @@ export type Database = {
           time_known: boolean
           warning_minutes: number | null
         }
+        ComputedFields: never
         Insert: {
           caregiver_summary?: string | null
           cluster_id?: string | null
@@ -353,18 +360,19 @@ export type Database = {
           flags: string[] | null
           id: string
           patient_id: string
-          raw: Json
+          raw: NonNullable<Json>
           source_file: string | null
           source_row_id: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           event_id?: string | null
           flags?: string[] | null
           id?: string
           patient_id: string
-          raw: Json
+          raw: NonNullable<Json>
           source_file?: string | null
           source_row_id?: string | null
           status?: string
@@ -375,7 +383,7 @@ export type Database = {
           flags?: string[] | null
           id?: string
           patient_id?: string
-          raw?: Json
+          raw?: NonNullable<Json>
           source_file?: string | null
           source_row_id?: string | null
           status?: string
@@ -407,6 +415,7 @@ export type Database = {
           outcome: string | null
           patient_id: string
         }
+        ComputedFields: never
         Insert: {
           event_id?: string | null
           given_at?: string | null
@@ -456,6 +465,7 @@ export type Database = {
           serum_level: string | null
           to_dose: string | null
         }
+        ComputedFields: never
         Insert: {
           change_date: string
           change_type: string
@@ -516,6 +526,7 @@ export type Database = {
           stop_date: string | null
           unit: string | null
         }
+        ComputedFields: never
         Insert: {
           adverse_effects?: string | null
           created_at?: string
@@ -568,6 +579,7 @@ export type Database = {
           patient_id: string
           transcript_raw: string | null
         }
+        ComputedFields: never
         Insert: {
           body: string
           created_at?: string
@@ -603,6 +615,36 @@ export type Database = {
           },
         ]
       }
+      patient_access: {
+        Row: {
+          email: string | null
+          id: string
+          patient_id: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          email?: string | null
+          id?: string
+          patient_id: string
+          user_id?: string | null
+        }
+        Update: {
+          email?: string | null
+          id?: string
+          patient_id?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "patient_access_patient_id_fkey"
+            columns: ["patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       patients: {
         Row: {
           baseline_description: string | null
@@ -617,6 +659,7 @@ export type Database = {
           species: string | null
           weight_kg: number | null
         }
+        ComputedFields: never
         Insert: {
           baseline_description?: string | null
           breed?: string | null
@@ -653,6 +696,7 @@ export type Database = {
           minutes: number | null
           notes: string | null
         }
+        ComputedFields: never
         Insert: {
           bucket?: string | null
           event_id: string
@@ -687,6 +731,7 @@ export type Database = {
           period_start: string | null
           title: string
         }
+        ComputedFields: never
         Insert: {
           content?: Json | null
           created_at?: string
@@ -725,6 +770,7 @@ export type Database = {
           reason: string | null
           visit_date: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           notes?: string | null

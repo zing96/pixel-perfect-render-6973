@@ -12,9 +12,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { getAnalysis, generateInsights } from "@/lib/analysis.functions";
 import { formatEventDate } from "@/lib/event-dates";
 
-export const Route = createFileRoute("/analyze")({
+export const Route = createFileRoute("/_authenticated/analyze")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "Pattern Analysis — Seizure Intelligence" },
       {
         name: "description",

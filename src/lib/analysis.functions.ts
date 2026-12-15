@@ -1,12 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { EVENT_TIME_ZONE, formatEventDate } from "@/lib/event-dates";
-
-async function serverClient() {
-  // Admin client: all table access is server-side only; the tables are locked
-  // down at the database level so no anon/public access is possible.
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  return supabaseAdmin;
-}
+import { requireRecordAuth } from "@/lib/record-auth";
 
 export type EventRow = {
   id: string;
@@ -51,9 +45,9 @@ export type AnalysisPayload = {
 const EVENT_FIELDS =
   "id,record_type,event_type,event_type_label,severity,started_at,time_known,duration_seconds,cluster_position,notes,caregiver_summary,recovery";
 
-export const getAnalysis = createServerFn({ method: "GET" }).handler(
-  async (): Promise<AnalysisPayload> => {
-    const supabase = await serverClient();
+export const getAnalysis = createServerFn({ method: "GET" }).middleware([requireRecordAuth]).handler(
+  async ({ context }): Promise<AnalysisPayload> => {
+    const { supabase } = context;
     const { data: patient } = await supabase
       .from("patients")
       .select("id,name,slug,breed")
@@ -128,11 +122,11 @@ export type ReportPayload = AnalysisPayload & {
   }[];
 };
 
-export const getReport = createServerFn({ method: "GET" }).handler(
-  async (): Promise<ReportPayload> => {
+export const getReport = createServerFn({ method: "GET" }).middleware([requireRecordAuth]).handler(
+  async ({ context }): Promise<ReportPayload> => {
     const base = await getAnalysis();
     if (!base.patient) return { ...base, medications: [], medicationChanges: [], visits: [] };
-    const supabase = await serverClient();
+    const { supabase } = context;
     const [{ data: medications }, { data: medicationChanges }, { data: visits }] =
       await Promise.all([
         supabase
@@ -159,8 +153,8 @@ export const getReport = createServerFn({ method: "GET" }).handler(
   },
 );
 
-export const generateInsights = createServerFn({ method: "POST" }).handler(async () => {
-  const supabase = await serverClient();
+export const generateInsights = createServerFn({ method: "POST" }).middleware([requireRecordAuth]).handler(async ({ context }) => {
+  const { supabase } = context;
   const { data: patient } = await supabase
     .from("patients")
     .select("id,name,species,breed,baseline_description")

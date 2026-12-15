@@ -12,13 +12,15 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { getReport } from "@/lib/analysis.functions";
 import { eventMonthKey, formatEventDate, formatEventMonth, fullMonthRange } from "@/lib/event-dates";
 
-export const Route = createFileRoute("/reports")({
+export const Route = createFileRoute("/_authenticated/reports")({
   validateSearch: (search: Record<string, unknown>): { print?: boolean } => {
     const print = search["print"] === 1 || search["print"] === "1" || search["print"] === true;
     return print ? { print: true } : {};
   },
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "Veterinary Summary Report — Seizure Intelligence" },
       {
         name: "description",

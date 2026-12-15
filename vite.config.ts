@@ -1,13 +1,17 @@
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
-import netlify from "@netlify/vite-plugin-tanstack-start";
+
+// Netlify's adapter mutates browser globals at import time; load only on Netlify.
+const netlify = process.env["NETLIFY"] === "true"
+  ? (await import("@netlify/vite-plugin-tanstack-start")).default
+  : undefined;
 
 export default defineConfig({
   // Replace Lovable's default Cloudflare Nitro target with Netlify's adapter.
-  nitro: false,
+  ...(netlify ? { nitro: false as const } : {}),
   tanstackStart: {
     server: { entry: "server" },
   },
   vite: {
-    plugins: [netlify()],
+    plugins: netlify ? [netlify()] : [],
   },
 });

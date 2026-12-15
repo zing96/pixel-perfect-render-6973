@@ -2,13 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import type { Database } from "@/integrations/supabase/types";
 import type { EventRow } from "@/lib/analysis.functions";
-
-async function serverClient() {
-  // Admin client: all table access is server-side only; the tables are locked
-  // down at the database level so no anon/public access is possible.
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  return supabaseAdmin;
-}
+import { requireRecordAuth } from "@/lib/record-auth";
 
 const EVENT_FIELDS =
   "id,record_type,event_type,event_type_label,severity,started_at,time_known,duration_seconds,cluster_position,notes,caregiver_summary,recovery";
@@ -21,9 +15,9 @@ export type HomePayload = {
   activeEvent: { id: string; started_at: string } | null;
 };
 
-export const getHome = createServerFn({ method: "GET" }).handler(
-  async (): Promise<HomePayload> => {
-    const supabase = await serverClient();
+export const getHome = createServerFn({ method: "GET" }).middleware([requireRecordAuth]).handler(
+  async ({ context }): Promise<HomePayload> => {
+    const { supabase } = context;
     const { data: patient } = await supabase
       .from("patients")
       .select("id,name,breed,species")
@@ -70,8 +64,8 @@ export const getHome = createServerFn({ method: "GET" }).handler(
 );
 
 /** One tap: immediately opens a timed event record. */
-export const startEvent = createServerFn({ method: "POST" }).handler(async () => {
-  const supabase = await serverClient();
+export const startEvent = createServerFn({ method: "POST" }).middleware([requireRecordAuth]).handler(async ({ context }) => {
+  const { supabase } = context;
   const { data: patient } = await supabase.from("patients").select("id").limit(1).maybeSingle();
   if (!patient) throw new Error("No pet on file yet.");
 
@@ -103,9 +97,10 @@ export const startEvent = createServerFn({ method: "POST" }).handler(async () =>
 });
 
 export const stopEvent = createServerFn({ method: "POST" })
+  .middleware([requireRecordAuth])
   .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
-  .handler(async ({ data }) => {
-    const supabase = await serverClient();
+  .handler(async ({ data, context }) => {
+    const { supabase } = context;
     const { data: row } = await supabase
       .from("events")
       .select("started_at")
@@ -131,6 +126,7 @@ export const stopEvent = createServerFn({ method: "POST" })
   });
 
 export const updateEventDetail = createServerFn({ method: "POST" })
+  .middleware([requireRecordAuth])
   .inputValidator((d: unknown) =>
     z
       .object({
@@ -141,8 +137,8 @@ export const updateEventDetail = createServerFn({ method: "POST" })
       })
       .parse(d),
   )
-  .handler(async ({ data }) => {
-    const supabase = await serverClient();
+  .handler(async ({ data, context }) => {
+    const { supabase } = context;
     const patch: Database["public"]["Tables"]["events"]["Update"] = { status: "complete" };
     if (data.severity !== undefined) patch["severity"] = data.severity;
     if (data.notes !== undefined) patch["notes"] = data.notes;
